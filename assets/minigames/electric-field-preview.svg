@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07101f"/><stop offset=".55" stop-color="#123c59"/><stop offset="1" stop-color="#081523"/></linearGradient>
+    <radialGradient id="ball" cx="35%" cy="28%"><stop stop-color="#fff"/><stop offset=".28" stop-color="#fff36d"/><stop offset="1" stop-color="#ff7a24"/></radialGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <pattern id="grid" width="55" height="55" patternUnits="userSpaceOnUse"><path d="M55 0H0V55" fill="none" stroke="#5be8ff" stroke-opacity=".12"/></pattern>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg)"/><rect width="1200" height="700" fill="url(#grid)"/>
+  <g fill="none" stroke-linecap="round" opacity=".75">
+    <path d="M125 210C340 135 470 300 610 338S880 415 1080 235" stroke="#ff5578" stroke-width="11" stroke-dasharray="20 15"/>
+    <path d="M115 515C335 610 420 440 604 390S905 280 1088 500" stroke="#55b8ff" stroke-width="11" stroke-dasharray="20 15"/>
+  </g>
+  <g font-family="Arial,sans-serif" text-anchor="middle" font-weight="900">
+    <g transform="translate(115 190)"><rect x="-75" y="-44" width="150" height="88" rx="10" fill="#c7375c" stroke="#ff9aaf" stroke-width="5"/><text y="12" fill="white" font-size="45">+90 kV</text></g>
+    <g transform="translate(1085 220)"><rect x="-75" y="-44" width="150" height="88" rx="10" fill="#2364aa" stroke="#86d6ff" stroke-width="5"/><text y="12" fill="white" font-size="45">−110 kV</text></g>
+    <g transform="translate(1085 515)"><rect x="-75" y="-44" width="150" height="88" rx="10" fill="#2364aa" stroke="#86d6ff" stroke-width="5"/><text y="12" fill="white" font-size="45">−65 kV</text></g>
+  </g>
+  <g filter="url(#glow)"><circle cx="530" cy="390" r="39" fill="url(#ball)" stroke="white" stroke-width="7"/><text x="530" y="407" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="54" fill="#8c2600">+</text></g>
+  <g fill="#fff9a5" stroke="#ffe45c" stroke-width="6" filter="url(#glow)"><circle cx="700" cy="348" r="24" fill-opacity=".28"/><circle cx="836" cy="330" r="24" fill-opacity=".28"/><circle cx="943" cy="267" r="24" fill-opacity=".28"/></g>
+  <path d="M570 380L900 287" stroke="white" stroke-width="9" filter="url(#glow)"/><path d="M900 287l-35-8 15 32z" fill="white"/>
+  <text x="600" y="93" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="74" font-weight="900">ELECTRIC FIELD CONNECT</text>
+  <text x="600" y="150" text-anchor="middle" fill="#5be8ff" font-family="sans-serif" font-size="30" font-weight="800">電源をつなぎ、合力で電荷ボールを導け</text>
+</svg>

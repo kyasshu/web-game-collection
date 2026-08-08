@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#090c2b"/><stop offset=".55" stop-color="#43206c"/><stop offset="1" stop-color="#ec3e89"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#fff"/><stop offset=".18" stop-color="#7df9ff"/><stop offset="1" stop-color="#19a7ff" stop-opacity="0"/></radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)"/>
+  <path d="M0 354L150 230 252 320 405 126 550 282 670 176 800 302V450H0Z" fill="#11183e" opacity=".78"/>
+  <g fill="#fff" opacity=".8"><circle cx="72" cy="70" r="3"/><circle cx="182" cy="112" r="2"/><circle cx="318" cy="54" r="4"/><circle cx="468" cy="86" r="2"/><circle cx="694" cy="58" r="3"/><circle cx="744" cy="148" r="2"/></g>
+  <circle cx="604" cy="176" r="110" fill="url(#glow)" filter="url(#blur)" opacity=".8"/>
+  <g transform="translate(260 250)">
+    <path d="M0-58L19-20 61-14 31 16 38 58 0 38-38 58-31 16-61-14-19-20Z" fill="#fff" stroke="#7df9ff" stroke-width="12"/>
+    <path d="M-9-78L9-78 7-137-7-137Z" fill="#ffea73"/><path d="M-78-6L-78 10-138 8-138-8Z" fill="#ffea73"/>
+  </g>
+  <g fill="none" stroke="#ff83c8" stroke-width="7"><circle cx="616" cy="176" r="52"/><circle cx="616" cy="176" r="79" opacity=".5"/></g>
+  <path d="M325 246C410 215 487 194 555 181" fill="none" stroke="#7df9ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="4 22"/>
+</svg>
