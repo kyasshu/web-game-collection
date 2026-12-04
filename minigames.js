@@ -26,7 +26,7 @@
         assets: ['idol-run.png', 'runner-boss.png', 'item-blue-dumbbell.png', 'item-pink-dumbbell.png', 'item-lollipop.png', 'item-candy.png']
       },
       jump: {
-        name: 'ジャンプリズム',
+        name: 'ジャンプリズム', maintenance: true,
         mark: '跳',
         description: '長押しジャンプで障害物と穴をよけ、ゴールテープまで走り抜ける。穴は一発アウト。',
         coachName: '西園寺レイカ',
@@ -50,7 +50,7 @@
         ]
       },
       reflex: {
-        name: '電場コネクト',
+        name: '電場コネクト', maintenance: true,
         mark: '電',
         description: '正負の点電荷を置いて電場を作り、試験電荷や照射電子をターゲットへ導く物理パズル。',
         coachName: '黒瀬ミオ',
@@ -74,9 +74,9 @@
       memory: {
         name: '四色記憶',
         mark: '色',
-        description: '動きの変わる色列を覚え、各ステージ3回答える記憶ゲーム。',
+        description: '全10問の1ステージ。色の順番を覚え、大きな4色ボタンで答える記憶ゲーム。',
         coachName: '白瀬ルナ',
-        coachLine: '一列ずつ落ち着いて。後半は二列、最後は三列を同時に覚えます。',
+        coachLine: '順番を覚えてね。1問ごとに少しずつ難しくなるよ。',
         coach: `${IDOL}luna.png`,
         chibi: `${CHIBI}luna-sim.png`,
         bg: `${ASSET}memory-bg.png`,
@@ -84,9 +84,9 @@
         howto: `${ASSET}memory-howto.png`,
         steps: [
           '動きを見る',
-          '列ごとに覚える',
-          '3回答える',
-          '最大3列'
+          '順番を覚える',
+          '4色から選ぶ',
+          '全10問クリア'
         ],
         assets: ['idol-memory.png', 'orb-red.png', 'orb-blue.png', 'orb-green.png', 'orb-yellow.png']
       },
@@ -822,12 +822,12 @@
             <small>Q-RESEARCH MINI GAME</small>
             <span class="game-title-en">${titleMeta.en}</span>
             <h1>${game.name}</h1>
-            <p>${titleMeta.lead}</p>
+            <p>${game.maintenance ? '遊びやすさを調整しています。' : titleMeta.lead}</p>
           </div>
           <img class="game-title-hero" src="${game.hero || game.chibi}" alt="" />
           <div class="game-title-controls">
             <span class="game-title-stage">${game.stageLabel || 'CHALLENGE'}</span>
-            <button class="game-title-start" type="button" data-action="start"><small>PLAY</small><b>${titleMeta.action}</b></button>
+            <button class="game-title-start" type="button" data-action="start" ${game.maintenance ? 'disabled' : ''}><small>${game.maintenance ? 'COMING SOON' : 'PLAY'}</small><b>${game.maintenance ? '調整中' : titleMeta.action}</b></button>
             <button class="game-title-back" type="button" data-action="select">ゲーム一覧へ</button>
           </div>
         </section>
@@ -909,6 +909,7 @@
     function startSelectedGame() {
       stopGame();
       const game = GAMES[selectedGame];
+      if (game?.maintenance) { showGameTitle(selectedGame); return; }
       if (game?.href) {
         location.href = game.href;
         return;
@@ -967,9 +968,19 @@
         ],
       } = options || {};
       const displayArt = resultArt || victoryArt;
+      const combinedRunnerResult = gameKey === 'runner' && !!explanation;
+      const resultPanel = `<div class="result-panel">
+            <div class="result-rank">${rank}</div>
+            ${displayArt ? '' : `<img class="result-idol" src="${imageSrc(sprite)}" alt="" />`}
+            <p class="result-comment">${comment}</p>
+            <p class="result-lines">${lines.map(line => `<span>${line}</span>`).join('')}</p>
+            <div class="result-actions">
+              ${actions.map(item => `<span class="mini-chip" data-action="${item.action}" aria-label="${item.label}">${item.label}</span>`).join('')}
+            </div>
+          </div>`;
       const render = async () => {
         const overlay = document.createElement('div');
-        overlay.className = `result-overlay${displayArt ? ' has-result-art' : ''}${artMessage ? ' has-art-message' : ''}${resultClass ? ` ${resultClass}` : ''}`;
+        overlay.className = `result-overlay${displayArt ? ' has-result-art' : ''}${artMessage ? ' has-art-message' : ''}${resultClass ? ` ${resultClass}` : ''}${combinedRunnerResult ? ' runner-explained' : ''}`;
         overlay.innerHTML = `
           ${displayArt ? `<img class="result-scene-art" src="${displayArt}" alt="${resultArtAlt}" />` : ''}
           ${artMessage ? `<div class="result-art-message">${artMessage}</div>` : ''}
@@ -988,18 +999,13 @@
                 <p>${explanation.chosenDetail || ''}</p>
                 <em>＝ ${explanation.chosenValue}</em>
               </span>
-              ${explanation.difference ? `<p class="result-explanation-conclusion">${explanation.correctValue} は ${explanation.chosenValue} より ${explanation.difference} 大きい</p>` : ''}
+              <div class="result-explanation-conclusion">
+                ${explanation.difference ? `<p class="comparison-line">${explanation.correctValue} は ${explanation.chosenValue} より ${explanation.difference} 大きい</p>` : ''}
+                ${combinedRunnerResult ? resultPanel : ''}
+              </div>
             </div>
           ` : ''}
-          <div class="result-panel">
-            <div class="result-rank">${rank}</div>
-            ${displayArt ? '' : `<img class="result-idol" src="${imageSrc(sprite)}" alt="" />`}
-            <p class="result-comment">${comment}</p>
-            <p class="result-lines">${lines.map(line => `<span>${line}</span>`).join('')}</p>
-            <div class="result-actions">
-              ${actions.map(item => `<span class="mini-chip" data-action="${item.action}" aria-label="${item.label}">${item.label}</span>`).join('')}
-            </div>
-          </div>
+          ${combinedRunnerResult ? '' : resultPanel}
         `;
         arena.appendChild(overlay);
         if (cleared) {
@@ -1060,11 +1066,11 @@
           ${stageNav()}
           <div class="jump-select-panel">
             <div class="jump-select-head">
-              <h2>数学クイズラン</h2>
+              <h2><small>MATH QUIZ CHAMPIONSHIP</small>数学クイズラン</h2>
               <span>2モード ${clearCount}/6 CLEAR</span>
             </div>
             ${Object.entries(RUNNER_MODES).map(([modeKey, mode]) => `
-              <div class="jump-select-head"><h2>${mode.name}</h2><span>${mode.note}</span></div>
+              <div class="runner-mode-heading"><h3>${mode.name}</h3><p>${mode.note}</p></div>
               <div class="jump-stage-grid runner-stage-grid">
                 ${mode.stages.map((stage, index) => {
                   const clear = saved.cleared[runnerStageKey(modeKey, index)];
@@ -1074,7 +1080,7 @@
                       data-action="runner-stage" data-mode="${modeKey}" data-stage="${index}">
                       <strong>${mode.short} STAGE ${index + 1}</strong>
                       <b>${stage.name}</b>
-                      <small>難易度 ${'★'.repeat(stage.difficulty)}${best}</small>
+                      <small>難易度 ${'★'.repeat(stage.difficulty)}</small><span class="runner-stage-record">${clear ? 'CLEAR' : 'CHALLENGE'}${best}</span>
                     </button>
                   `;
                 }).join('')}
@@ -3223,314 +3229,82 @@
       };
     }
 
+    function memoryDifficulty(question) {
+      const q = Math.max(0, Math.min(9, question));
+      return { length: 3 + Math.floor(q / 2), interval: 850 - q * 45 };
+    }
+
     function startMemory() {
       const game = GAMES.memory;
-      const orb = {
-        red: `${SPRITE}orb-red.png`,
-        blue: `${SPRITE}orb-blue.png`,
-        green: `${SPRITE}orb-green.png`,
-        yellow: `${SPRITE}orb-yellow.png`
-      };
-      const decoyImages = [
-        `${ASSET}item-candy.png`,
-        `${ASSET}item-lollipop.png`,
-        `${ASSET}item-blue-dumbbell.png`,
-        `${ASSET}memory-pink.png`
-      ];
-      const stages = [
-        { name: '基本', feature: '1列・右から左・一定速度', lanes: 1, length: 3, motions: ['rtl'], interval: 720, speed: [1050, 1050], decoyChance: 0 },
-        { name: '速度変化', feature: '同じ1列で速さが変化', lanes: 1, length: 3, motions: ['rtl'], interval: 690, speed: [760, 1220], decoyChance: 0 },
-        { name: '2列と縦移動', feature: '2列同時・上から下を追加', lanes: 2, length: 3, motions: ['rtl', 'ttb'], interval: 720, speed: [760, 1080], decoyChance: 0 },
-        { name: '旋回とダミー', feature: 'その場で旋回・別画像を追加', lanes: 2, length: 4, motions: ['rtl', 'ttb', 'spin'], interval: 690, speed: [650, 1100], decoyChance: 0.24 },
-        { name: '最終ミックス', feature: '3列・フェイント・速度変化', lanes: 3, length: 4, motions: ['rtl', 'ttb', 'spin', 'feint'], interval: 720, speed: [520, 1050], decoyChance: 0.38 }
-      ];
+      const colors = ['red', 'blue', 'green', 'yellow'];
+      const names = ['赤', '青', '緑', '黄'];
       document.getElementById('playView').innerHTML = `
-        <div class="play-layout">
-          <section id="memoryArena" class="arena memory-stage">
-            ${stageNav()}
-            ${coachBadge(game)}
-            <div class="light-rig">
-              <span class="stage-light" style="--orb: url('${orb.red}')" data-light="red"></span>
-              <span class="stage-light" style="--orb: url('${orb.blue}')" data-light="blue"></span>
-              <span class="stage-light" style="--orb: url('${orb.green}')" data-light="green"></span>
-              <span class="stage-light" style="--orb: url('${orb.yellow}')" data-light="yellow"></span>
-            </div>
-            <img class="memory-idol" src="${game.chibi}" alt="" />
-            <div id="stream" class="stream"></div>
-            <section id="memoryStageClear" class="memory-stage-clear" aria-live="polite" hidden>
-              <small>STAGE CLEAR</small>
-              <strong id="memoryStageClearTitle">STAGE 1 CLEAR</strong>
-              <p id="memoryStageClearText"></p>
-              <button id="memoryStageNextBtn" type="button">次のステージ</button>
-            </section>
-            <div class="memory-control-zone">
-              <div id="memoryLaneTabs" class="memory-lane-tabs" aria-label="回答する列"></div>
-              <div id="memoryAnswerRows" class="memory-answer-rows"></div>
-            </div>
-            ${renderHud(game.name, [
-              { label: 'STAGE', id: 'memoryRound', value: '1/5' },
-              { label: 'CLEAR', id: 'memoryScore', value: '0/3' },
-              { label: '列×数', id: 'memoryLength', value: '1×3' },
-              { label: '入力', id: 'memoryInput', value: '列1' }
-            ], game.description, game.assets)}
-          </section>
-        </div>
-      `;
-      const colors = Object.keys(orb);
-      const stream = document.getElementById('stream');
-      const laneTabs = document.getElementById('memoryLaneTabs');
-      const answerRows = document.getElementById('memoryAnswerRows');
+        <section id="memoryArena" class="memory-challenge">
+          ${stageNav()}
+          <div class="memory-heading"><small>FOUR COLOR MEMORY · STAGE 1</small><h2>四色記憶</h2>
+            <p id="memoryQuestion">第1問 / 全10問</p></div>
+          <div class="memory-scoreboard"><span id="memoryDifficulty"></span><span id="memoryMiss">ミス 0 / 3</span></div>
+          <h3 id="memoryPrompt" role="status" aria-live="polite">覚えて！</h3>
+          <div id="memoryDisplay" class="memory-display" aria-live="off"></div>
+          <div id="memoryHistory" class="memory-history" aria-label="選んだ色"></div>
+          <div id="memoryPads" class="memory-big-pads" hidden>
+            ${colors.map((color,i)=>`<button type="button" data-color="${color}" class="memory-big-pad ${color}" aria-label="${names[i]}"><b>${names[i]}</b><small>${i+1}</small></button>`).join('')}
+          </div>
+          <p class="memory-instruction">見た順番に色を選ぼう。キーボードの1〜4でも回答できます。</p>
+        </section>`;
       const arena = document.getElementById('memoryArena');
-      const stageClearPanel = document.getElementById('memoryStageClear');
-      const stageClearTitle = document.getElementById('memoryStageClearTitle');
-      const stageClearText = document.getElementById('memoryStageClearText');
-      const stageNextButton = document.getElementById('memoryStageNextBtn');
-      const lights = Object.fromEntries([...document.querySelectorAll('[data-light]')].map(light => [light.dataset.light, light]));
-      const localStagePreview = ['127.0.0.1', 'localhost'].includes(location.hostname)
-        ? Number(new URLSearchParams(location.search).get('memoryStage') || 0)
-        : 0;
-      let stageIndex = Number.isInteger(localStagePreview) && localStagePreview >= 1 && localStagePreview <= stages.length
-        ? localStagePreview - 1
-        : 0;
-      let stageCorrect = 0;
-      let totalCorrect = 0;
-      let misses = 0;
-      let sequences = [];
-      let inputs = [];
-      let showing = false;
-      let ended = false;
+      const display = document.getElementById('memoryDisplay');
+      const pads = document.getElementById('memoryPads');
+      const prompt = document.getElementById('memoryPrompt');
+      const history = document.getElementById('memoryHistory');
+      let question = 0, misses = 0, input = [], sequence = [], accepting = false, ended = false;
       let timers = [];
-
-      function setStatus(text) {
-        document.getElementById('gameStatus').textContent = text;
+      const later = (fn,ms) => { timers.push(setTimeout(()=>{ if(!ended) fn(); },ms)); };
+      function finish(cleared) {
+        if(ended) return;
+        ended = true; accepting = false; timers.forEach(clearTimeout);
+        pads.hidden = true; display.hidden = true;
+        const rank = cleared ? (misses === 0 ? 'PERFECT' : 'GREAT') : 'MISS';
+        saveScore('memory',question);
+        const today = recordPlay('memory',question,rank);
+        showResult(arena,{gameKey:'memory',rank,cleared,sprite:game.chibi,
+          lines:[`STAGE 1`, `正解 ${question}/10`, `ミス ${misses}`, `BEST ${today.best}`]});
       }
-
-      function renderInput() {
-        const config = stages[stageIndex];
-        answerRows.querySelectorAll('[data-lane-history]').forEach((history, lane) => {
-          history.innerHTML = '';
-          (inputs[lane] || []).forEach(color => {
-            const dot = document.createElement('span');
-            dot.className = 'history-dot';
-            dot.dataset.color = color;
-            dot.style.setProperty('--orb', `url('${orb[color]}')`);
-            history.appendChild(dot);
-          });
-        });
-        const completed = inputs.filter(laneInput => laneInput.length >= config.length).length;
-        document.getElementById('memoryInput').textContent = `${completed}/${config.lanes}列`;
-        [...laneTabs.querySelectorAll('[data-memory-lane]')].forEach((badge, lane) => {
-          badge.classList.toggle('complete', (inputs[lane] || []).length >= config.length);
-        });
-      }
-
-      function setHud() {
-        const config = stages[Math.min(stageIndex, stages.length - 1)];
-        document.getElementById('memoryRound').textContent = `${Math.min(stageIndex + 1, stages.length)}/${stages.length}`;
-        document.getElementById('memoryScore').textContent = `${stageCorrect}/3`;
-        document.getElementById('memoryLength').textContent = `${config.lanes}×${config.length}`;
-        document.getElementById('memoryInput').textContent = `0/${config.lanes}列`;
-        setGameProgress((((stageIndex * 3) + stageCorrect) / (stages.length * 3)) * 100);
-      }
-
-      function randomBetween([min, max]) {
-        return Math.round(min + (Math.random() * (max - min)));
-      }
-
-      function renderLanes(config) {
-        stream.dataset.lanes = String(config.lanes);
-        stream.innerHTML = Array.from({ length: config.lanes }, (_, lane) => `
-          <div class="memory-stream-lane" data-stream-lane="${lane}">
-            <span class="memory-lane-label">列${lane + 1}</span>
-          </div>
-        `).join('');
-        laneTabs.innerHTML = Array.from({ length: config.lanes }, (_, lane) => `
-          <span data-memory-lane="${lane}">列${lane + 1}</span>
-        `).join('');
-        answerRows.innerHTML = Array.from({ length: config.lanes }, (_, lane) => `
-          <div class="memory-answer-row" data-answer-lane="${lane}">
-            <div class="memory-answer-row-head">
-              <strong>列${lane + 1}</strong>
-              <div class="sequence-history" data-lane-history="${lane}"></div>
-            </div>
-            <div class="color-pad-row">
-              ${colors.map(color => `
-                <button class="color-pad" type="button" style="--orb: url('${orb[color]}')" data-color="${color}" data-memory-lane="${lane}" aria-label="列${lane + 1} ${color}"></button>
-              `).join('')}
-            </div>
-          </div>
-        `).join('');
-      }
-
-      function spawnMovingItem(laneIndex, color, motion, duration, decoy = false) {
-        const lane = stream.querySelector(`[data-stream-lane="${laneIndex}"]`);
-        if (!lane) return;
-        const shell = document.createElement('span');
-        const laneWidth = Math.max(240, lane.clientWidth);
-        const laneHeight = Math.max(80, lane.clientHeight);
-        shell.className = `memory-orb-shell motion-${motion}${decoy ? ' is-decoy' : ''}`;
-        shell.style.setProperty('--orb-duration', `${duration}ms`);
-        shell.style.setProperty('--start-x', `${(laneWidth / 2) + 76}px`);
-        shell.style.setProperty('--end-x', `${(-laneWidth / 2) - 76}px`);
-        shell.style.setProperty('--start-y', `${(-laneHeight / 2) - 70}px`);
-        shell.style.setProperty('--end-y', `${(laneHeight / 2) + 70}px`);
-        shell.style.setProperty('--spin-x', `${Math.round((Math.random() - 0.5) * Math.min(180, laneWidth * 0.34))}px`);
-        const image = document.createElement('img');
-        image.src = decoy ? decoyImages[Math.floor(Math.random() * decoyImages.length)] : orb[color];
-        image.alt = '';
-        image.className = decoy ? 'memory-decoy-image' : 'memory-orb-image';
-        shell.appendChild(image);
-        lane.appendChild(shell);
-        timers.push(setTimeout(() => shell.remove(), duration + 180));
-      }
-
       function showSequence() {
-        if (ended) return;
-        timers.forEach(clearTimeout);
-        timers = [];
-        const config = stages[stageIndex];
-        inputs = Array.from({ length: config.lanes }, () => []);
-        sequences = Array.from({ length: config.lanes }, () => (
-          Array.from({ length: config.length }, () => colors[Math.floor(Math.random() * colors.length)])
-        ));
-        renderLanes(config);
-        renderInput();
-        setHud();
-        showing = true;
-        arena.classList.remove('inputting');
-        arena.classList.add('listening');
-        setStatus(`STAGE ${stageIndex + 1}「${config.name}」：${config.feature}`);
-        Array.from({ length: config.length }, (_, index) => {
-          timers.push(setTimeout(() => {
-            sequences.forEach((laneSequence, laneIndex) => {
-              const color = laneSequence[index];
-              const motion = config.motions[Math.floor(Math.random() * config.motions.length)];
-              const duration = randomBetween(config.speed);
-              lights[color]?.classList.add('lit');
-              spawnMovingItem(laneIndex, color, motion, duration);
-              if (Math.random() < config.decoyChance) {
-                const decoyMotion = config.motions[Math.floor(Math.random() * config.motions.length)];
-                timers.push(setTimeout(() => spawnMovingItem(
-                  laneIndex,
-                  color,
-                  decoyMotion,
-                  Math.max(480, randomBetween(config.speed) - 100),
-                  true
-                ), Math.round(config.interval * 0.24)));
-              }
-              timers.push(setTimeout(() => lights[color]?.classList.remove('lit'), Math.min(420, duration * 0.46)));
-            });
-          }, index * config.interval));
+        timers.forEach(clearTimeout); timers=[];
+        accepting=false; pads.hidden=true; display.hidden=false; history.replaceChildren();
+        const config=memoryDifficulty(question);
+        input=[]; sequence=Array.from({length:config.length},()=>colors[Math.floor(Math.random()*4)]);
+        document.getElementById('memoryQuestion').textContent=`第${question+1}問 / 全10問`;
+        document.getElementById('memoryDifficulty').textContent=`${config.length}色を記憶`;
+        document.getElementById('memoryMiss').textContent=`ミス ${misses} / 3`;
+        prompt.textContent='覚えて！'; display.textContent='準備'; display.dataset.color='';
+        sequence.forEach((color,i)=>{
+          later(()=>{ display.dataset.color=color; display.textContent=names[colors.indexOf(color)]; },650+i*config.interval);
+          later(()=>{ display.dataset.color='';display.textContent=''; },650+i*config.interval+config.interval*.7);
         });
-        timers.push(setTimeout(() => {
-          showing = false;
-          arena.classList.remove('listening');
-          arena.classList.add('inputting');
-          setStatus(`${config.lanes}列へ入力。各列${config.length}色です。`);
-          renderInput();
-        }, config.length * config.interval + Math.max(...config.speed) + 220));
+        later(()=>{display.hidden=true;pads.hidden=false;accepting=true;prompt.textContent='選んで！';},650+config.length*config.interval);
       }
-
-      function judgeIfReady() {
-        const config = stages[stageIndex];
-        const allReady = inputs.every(laneInput => laneInput.length >= config.length);
-        if (!allReady) return;
-        const ok = sequences.every((sequence, lane) => (
-          sequence.every((color, index) => color === inputs[lane][index])
-        ));
-        showing = true;
-        if (ok) {
-          totalCorrect += 1;
-          stageCorrect += 1;
-          saveScore('memory', totalCorrect);
-          pulseArena(arena, 'combo-pulse');
-          floatText(arena, 'OK', 50, 46, 'good');
-          if (stageCorrect >= 3) {
-            floatText(arena, 'STAGE CLEAR', 50, 34, 'good');
-            setStatus(`STAGE ${stageIndex + 1} CLEAR。3回答えました。`);
-            arena.classList.remove('listening', 'inputting');
-            const nextStage = stages[stageIndex + 1];
-            stageClearTitle.textContent = `STAGE ${stageIndex + 1} CLEAR`;
-            stageClearText.textContent = nextStage
-              ? `次は「${nextStage.name}」：${nextStage.feature}`
-              : '全5ステージをクリアしました。';
-            stageNextButton.textContent = nextStage ? '次のステージ' : '結果を見る';
-            stageClearPanel.hidden = false;
-            return;
-          }
-          setStatus(`正解。ステージクリアまであと${3 - stageCorrect}回。`);
-        } else {
-          misses += 1;
-          pulseArena(arena, 'miss-shake', 260);
-          floatText(arena, 'MISS', 50, 46, 'bad');
-          setStatus(`不正解。もう一度同じステージに挑戦。MISS ${misses}/5`);
-          if (misses >= 5) {
-            timers.push(setTimeout(() => finishMemory('MISS'), 720));
-            return;
-          }
+      function choose(color) {
+        if(!accepting || ended || !colors.includes(color)) return;
+        input.push(color);
+        const dot=document.createElement('span');dot.className=`memory-answer-dot ${color}`;dot.textContent=names[colors.indexOf(color)];history.appendChild(dot);
+        if(color!==sequence[input.length-1]) {
+          accepting=false;misses++;prompt.textContent='おしい！ もう一度覚えよう';
+          document.getElementById('memoryMiss').textContent=`ミス ${misses} / 3`;
+          later(()=>misses>=3?finish(false):showSequence(),1100);return;
         }
-        setHud();
-        timers.push(setTimeout(showSequence, 1250));
-      }
-
-      function finishMemory(forceRank = '') {
-        if (ended) return;
-        ended = true;
-        timers.forEach(clearTimeout);
-        showing = true;
-        const rank = forceRank || (misses === 0 ? 'PERFECT' : misses <= 2 ? 'GREAT' : 'GOOD');
-        saveScore('memory', totalCorrect);
-        const today = recordPlay('memory', totalCorrect, rank);
-        showResult(arena, {
-          gameKey: 'memory',
-          rank,
-          cleared: !forceRank && stageIndex >= stages.length,
-          sprite: game.chibi,
-          lines: [`STAGE ${Math.min(stageIndex + 1, stages.length)}/${stages.length}`, `正解 ${totalCorrect}/15`, `MISS ${misses}`, `BEST ${today.best}`]
-        });
-      }
-
-      stageNextButton.addEventListener('click', () => {
-        if (ended || stageCorrect < 3) return;
-        stageClearPanel.hidden = true;
-        stageIndex += 1;
-        stageCorrect = 0;
-        if (stageIndex >= stages.length) {
-          finishMemory();
-          return;
+        if(input.length===sequence.length) {
+          accepting=false;question++;saveScore('memory',question);
+          prompt.textContent=question===10?'全10問クリア！':'正解！ 次は少し難しくなるよ';
+          later(()=>question===10?finish(true):showSequence(),1100);
         }
-        const nextStage = stages[stageIndex];
-        setHud();
-        floatText(arena, `STAGE ${stageIndex + 1}`, 50, 38, 'good');
-        setStatus(`次は「${nextStage.name}」：${nextStage.feature}`);
-        timers.push(setTimeout(showSequence, 850));
-      });
-
-      answerRows.addEventListener('pointerdown', event => {
-        const pad = event.target.closest('.color-pad');
-        if (!pad) return;
-        event.preventDefault();
-        if (ended || showing || !sequences.length) return;
-        const config = stages[stageIndex];
-        const lane = Number(pad.dataset.memoryLane);
-        if (!Number.isInteger(lane) || lane < 0 || lane >= config.lanes) return;
-        if ((inputs[lane] || []).length >= config.length) return;
-        const color = pad.dataset.color;
-        pad.classList.add('hit');
-        lights[color]?.classList.add('lit');
-        setTimeout(() => pad.classList.remove('hit'), 150);
-        setTimeout(() => lights[color]?.classList.remove('lit'), 180);
-        inputs[lane].push(color);
-        renderInput();
-        judgeIfReady();
-      });
-
-      setHud();
-      showLessonStart(arena, `STAGE ${stageIndex + 1}/${stages.length}`, '3回答えるとCLEAR', showSequence, 1650);
-      cleanupGame = () => {
-        ended = true;
-        timers.forEach(clearTimeout);
-      };
+      }
+      pads.addEventListener('click',event=>choose(event.target.closest('[data-color]')?.dataset.color));
+      const onKey=event=>{if(!event.repeat && /^[1-4]$/.test(event.key)){event.preventDefault();choose(colors[Number(event.key)-1]);}};
+      window.addEventListener('keydown',onKey);
+      cleanupGame=()=>{ended=true;timers.forEach(clearTimeout);window.removeEventListener('keydown',onKey);};
+      showSequence();
     }
 
     document.addEventListener('click', event => {

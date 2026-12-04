@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
   <title>スターショット・サバイバーズ | Q-Research!!</title>
-  <link rel="stylesheet" href="starshot-survivors.css?v=20260801-codex-settings-unified" />
+  <link rel="stylesheet" href="starshot-survivors.css?v=20261204-rina-comms-v1" />
   <script src="assets/mobile-touch-guard.js?v=20260801-editor-audit"></script>
 </head>
 <body>
@@ -14,6 +14,10 @@
   <aside class="combat-table dps-only" id="combatTable" hidden aria-label="自分のDPS"><div class="combat-table-head"><span>直近5秒</span><b id="playerDpsText">DPS 約0</b></div></aside>
   <div class="boss-timer" id="bossTimer" hidden>BOSS 42.0</div>
   <section class="boss-intro" id="bossIntro" hidden><div class="boss-slash"></div><div class="boss-shape" id="bossSilhouette"></div><div class="boss-intro-copy"><small>WARNING / BOSS APPROACH</small><b id="bossIntroName">BOSS</b><span id="bossIntroTrait">特徴</span><em>クリック / タップで開始</em></div></section>
+  <aside class="rina-comms" id="rinaGuide" hidden aria-label="リナからの通信">
+    <div class="rina-face"><img src="assets/chibis/rina-game.png" alt="リナの顔" /></div>
+    <div class="rina-copy"><small>RINA <span>通信中</span></small><p id="rinaGuideText" role="status" aria-live="polite"></p></div>
+  </aside>
   <div class="toast" id="toast"></div>
   <div class="tutorial-guide" id="tutorialGuide" hidden><img class="tutorial-rina" src="assets/chibis/rina-game.png" alt="海崎リナ" /><div class="tutorial-dialog"><b id="tutorialTitle">TUTORIAL</b><span id="tutorialText">タップして練習を始めよう。</span><small id="tutorialAction">タップ / クリックで練習開始</small></div></div>
   <div class="hint" id="hint" hidden>WASD / 矢印キー・スマホはどこでも押してドラッグ移動</div>
@@ -28,7 +32,7 @@
       <div class="title-ui">
         <p class="eyebrow">AUTO SHOOT × 3 CHOICE</p><h1>スターショット<br>サバイバーズ</h1>
         <p class="lead"><span class="idol-name">海崎リナ</span>と出撃。敵を倒してEXPを集め、機体を進化させよう。</p>
-        <div class="ascension-select" id="ascensionPanel"><button class="ascension-step" id="ascDownBtn" aria-label="アセンションを下げる">－</button><div><b id="ascensionText">アセンション A0</b><small id="ascensionDesc">基本条件：Wave3 / HP120 / EXP伸び+15 / 中ボスHP50% / アイテム敵1.5倍</small></div><button class="ascension-step" id="ascUpBtn" aria-label="アセンションを上げる">＋</button></div>
+        <div class="ascension-select" id="ascensionPanel"><button class="ascension-step" id="ascDownBtn" aria-label="アセンションを下げる">－</button><div><b id="ascensionText">アセンション A0</b><small id="ascensionDesc">3 Wave / HP120 / 敵HP100% / EXP伸び+15</small></div><button class="ascension-step" id="ascUpBtn" aria-label="アセンションを上げる">＋</button></div>
         <div class="start-actions"><button class="primary" id="startBtn">ミッション開始</button><button class="secondary" id="tutorialBtn">チュートリアル</button><button class="secondary" id="codexSettingsBtn">図鑑・設定</button><button class="secondary" id="manualBtn">説明書</button></div>
       </div>
     </div>
@@ -39,7 +43,7 @@
   <section class="modal" id="pauseModal" hidden><div class="panel pause-panel"><p class="eyebrow">PAUSE</p><h2>一時停止</h2><p class="lead">ここからタイトルに戻れます。</p><div class="pause-actions"><button class="primary" id="resumeBtn">その場から再開</button><button class="secondary" id="pauseRestartBtn">最初からもう一回</button><button class="secondary" id="titleBtn">タイトルに戻る</button></div></div></section>
   <section class="modal" id="resultModal" hidden><div class="panel result-panel"><p class="eyebrow" id="resultEyebrow">戦闘結果</p><h2 class="stage-result" id="resultTitle">ランク ---</h2><p class="lead" id="resultLead"></p><div class="summary" id="resultSummary"><div id="resultLineKills">倒した敵<b id="resultKills">0</b></div><div id="resultLineUpgrades">獲得強化<b id="resultUpgrades">0</b></div><div id="resultLineStage">到達ステージ<b id="resultStage">0</b></div><div id="resultLineScore">スコア<b id="resultScore">0</b></div></div><div class="damage-report" id="damageReport"></div><p class="result-skip" id="resultSkipHint">連打でスキップ</p><p class="continue-warning" id="continueWarning" hidden>※「Waveの初めから」または「ボスから」を使用した周回では、クリアしても次のアセンションは解放されません。</p><div class="result-actions"><button class="secondary" id="stageRetryBtn" hidden>Waveの初めから</button><button class="secondary" id="bossRetryBtn" hidden>ボスから</button><button class="primary" id="endlessBtn" hidden>エンドレスへ</button><button class="secondary start-over-dim" id="resultBtn" hidden>最初から再挑戦</button></div></div></section>
 
-  <script src="starshot-survivors.js?v=20260801-codex-settings-unified"></script>
+  <script src="starshot-survivors.js?v=20261204-rina-comms-v1"></script>
 </body>
 </html>
 
